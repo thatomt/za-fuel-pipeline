@@ -1,0 +1,18 @@
+
+{
+    "fuel_prices": {
+        "provider": "Department of Mineral and Petroleum Resources",
+        "abbreviation": "DMPR",
+        "country": "South Africa",
+        "frequency": "monthly",
+        "datasets": [
+            {
+                "id": "fuel_price_history_2022",
+                "year": 2022,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2022/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2022.pdf",
+                "format": "pdf"
+            }
+        ]
+    }
+}
