@@ -21,6 +21,7 @@ def test_python_version() -> None:
         "sqlalchemy",
         "psycopg",
         "pyarrow",
+        "pdfplumber",
     ],
 )
 def test_dependency_import(module_name: str) -> None:

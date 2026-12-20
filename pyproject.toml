@@ -21,6 +21,7 @@ dependencies = [
     "sqlalchemy",
     "psycopg[binary]",
     "pyarrow",
+    "pdfplumber",
 ]
 
 [project.optional-dependencies]
