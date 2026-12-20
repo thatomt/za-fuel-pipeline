@@ -1,4 +1,3 @@
-
 {
     "fuel_prices": {
         "provider": "Department of Mineral and Petroleum Resources",
@@ -7,10 +6,45 @@
         "frequency": "monthly",
         "datasets": [
             {
+                "id": "fuel_price_history_2014",
+                "year": 2014,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2014/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2014.pdf",
+                "format": "pdf"
+            },
+            {
                 "id": "fuel_price_history_2015",
                 "year": 2015,
                 "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2015/Fuel-Price-History.pdf",
                 "filename": "fuel_price_history_2015.pdf",
+                "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2016",
+                "year": 2016,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2016/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2016.pdf",
+                "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2017",
+                "year": 2017,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2017/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2017.pdf",
+                "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2018",
+                "year": 2018,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2018/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2018.pdf",
+                "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2019",
+                "year": 2019,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2019/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2019.pdf",
                 "format": "pdf"
             },
             {
@@ -25,6 +59,13 @@
                 "year": 2022,
                 "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2022/Fuel-Price-History.pdf",
                 "filename": "fuel_price_history_2022.pdf",
+                "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2023",
+                "year": 2023,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/December2023/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2023.pdf",
                 "format": "pdf"
             },
             {
