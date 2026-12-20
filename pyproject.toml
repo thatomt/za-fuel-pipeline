@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "za-fuel-pipeline"
+version = "0.1.0"
+description = "A South African fuel price and inflation data engineering pipeline."
+readme = "README.md"
+requires-python = ">=3.14"
+authors = [
+    { name = "Thato M Sekele" }
+]
+
+dependencies = [
+    "pandas",
+    "requests",
+    "openpyxl",
+    "beautifulsoup4",
+    "python-dotenv",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "pyarrow",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "pandas-stubs",
+    "types-requests",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.14"
+warn_return_any = true
+warn_unused_configs = true
+check_untyped_defs = true
