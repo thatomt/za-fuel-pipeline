@@ -74,6 +74,20 @@
                 "url": "https://www.dmpr.gov.za/Portals/0/Resources/Fuel%20Prices%20Adjustments/Fuel%20Prices%20Per%20Zone/2024/December%202024/Fuel-Price-History.pdf",
                 "filename": "fuel_price_history_2024.pdf",
                 "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2021",
+                "year": 2021,
+                "url": "https://www.dmpr.gov.za/Portals/0/Energy_Website/files/esources/petroleum/November2021/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2021.pdf",
+                "format": "pdf"
+            },
+            {
+                "id": "fuel_price_history_2025",
+                "year": 2025,
+                "url": "https://www.dmpr.gov.za/Portals/0/Resources/Fuel%20Prices%20Adjustments/Fuel%20Prices%20Per%20Zone/2025/November%202025/Fuel-Price-History.pdf",
+                "filename": "fuel_price_history_2025.pdf",
+                "format": "pdf"
             }
         ]
     }
