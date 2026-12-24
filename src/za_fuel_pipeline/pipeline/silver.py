@@ -18,10 +18,20 @@ from za_fuel_pipeline.validation.anomalies import (
     DEFAULT_CHANGE_THRESHOLD,
 )
 from za_fuel_pipeline.validation.fuel_quality import QualityReport
+from za_fuel_pipeline.validation.monthly_coverage import (
+    load_allowed_missing_months,
+    validate_monthly_coverage,
+)
 from za_fuel_pipeline.validation.quality import run_quality_checks
 from za_fuel_pipeline.validation.reporting import save_quality_report
+from za_fuel_pipeline.validation.source_coverage import (
+    validate_bronze_sources,
+)
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_SOURCE_CONFIG = Path("config/sources.json")
+DEFAULT_COVERAGE_CONFIG = Path("config/fuel_coverage.json")
 
 
 @dataclass(frozen=True)
@@ -92,8 +102,10 @@ def run_silver_pipeline(
     silver_dir: Path,
     threshold: Decimal = DEFAULT_CHANGE_THRESHOLD,
     compression: str = DEFAULT_COMPRESSION,
+    source_config: Path = DEFAULT_SOURCE_CONFIG,
+    coverage_config: Path = DEFAULT_COVERAGE_CONFIG,
 ) -> SilverPipelineResult:
-    """Transform, validate and publish the Silver fuel dataset."""
+    """Execute the validated Bronze-to-Silver pipeline."""
 
     started_at = perf_counter()
 
@@ -102,17 +114,61 @@ def run_silver_pipeline(
 
     logger.info("Starting Bronze-to-Silver pipeline")
 
+    # Stage 1: Discover Bronze datasets.
     files = discover_bronze_files(bronze_dir)
 
-    logger.info("Discovered %d Bronze datasets", len(files))
+    logger.info(
+        "Discovered %d Bronze datasets",
+        len(files),
+    )
 
+    # Stage 2: Verify registered sources and integrity.
+    logger.info("Validating registered Bronze sources")
+
+    sources = validate_bronze_sources(
+        files,
+        source_config,
+    )
+
+    logger.info(
+        "Source integrity verified for %d registered datasets",
+        len(sources),
+    )
+
+    # Stage 3: Load the missing-price coverage policy.
+    allowed_missing_months = load_allowed_missing_months(coverage_config)
+
+    logger.info(
+        "Loaded %d documented missing-month exceptions",
+        len(allowed_missing_months),
+    )
+
+    # Stage 4: Transform Bronze datasets.
     records = load_bronze_records(files)
 
+    logger.info(
+        "Transformation produced %d fuel-price records",
+        len(records),
+    )
+
+    # Stage 5: Verify expected monthly coverage.
+    logger.info("Validating expected monthly coverage")
+
+    validate_monthly_coverage(
+        records,
+        sources,
+        allowed_missing_months,
+    )
+
+    logger.info("Monthly coverage validation passed")
+
+    # Stage 6: Execute structural and anomaly checks.
     report = run_quality_checks(
         records,
         threshold=threshold,
     )
 
+    # Stage 7: Persist the quality report.
     report_path = save_quality_report(
         report,
         silver_dir / "quality_reports",
@@ -132,6 +188,7 @@ def run_silver_pipeline(
             f"See {report_path}"
         )
 
+    # Stage 8: Publish the verified Silver dataset.
     output_path = write_fuel_prices(
         records,
         silver_dir / "fuel_prices.parquet",
@@ -146,7 +203,7 @@ def run_silver_pipeline(
     )
 
     return SilverPipelineResult(
-        source_count=len(files),
+        source_count=len(sources),
         output_path=output_path,
         quality_report_path=report_path,
         quality_report=report,
@@ -185,6 +242,20 @@ def main() -> int:
         choices=["zstd", "snappy", "gzip", "none"],
     )
 
+    parser.add_argument(
+        "--source-config",
+        type=Path,
+        default=DEFAULT_SOURCE_CONFIG,
+        help="Path to the registered source configuration.",
+    )
+
+    parser.add_argument(
+        "--coverage-config",
+        type=Path,
+        default=DEFAULT_COVERAGE_CONFIG,
+        help="Path to the monthly coverage policy.",
+    )
+
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -198,6 +269,8 @@ def main() -> int:
             silver_dir=args.silver_dir,
             threshold=args.threshold,
             compression=args.compression,
+            source_config=args.source_config,
+            coverage_config=args.coverage_config,
         )
 
     except Exception:
