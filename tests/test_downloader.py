@@ -2,8 +2,10 @@
 
 import hashlib
 import json
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+from zipfile import ZipFile
 
 import pytest
 import requests
@@ -225,3 +227,197 @@ def test_save_metadata(tmp_path: Path) -> None:
     saved_metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
 
     assert saved_metadata == metadata
+
+
+ZIP_TEST_URL = "https://example.com/cpi_history.zip"
+
+
+@pytest.fixture
+def zip_content() -> bytes:
+    """Create a valid ZIP archive in memory."""
+
+    buffer = BytesIO()
+
+    with ZipFile(buffer, "w") as archive:
+        archive.writestr(
+            "cpi_data.csv",
+            "year,month,index\n2025,1,101.2",
+        )
+
+    return buffer.getvalue()
+
+
+def test_download_existing_zip(
+    tmp_path: Path,
+    zip_content: bytes,
+) -> None:
+    """Reuse and validate an existing ZIP archive."""
+
+    output_path = tmp_path / "cpi_history.zip"
+    output_path.write_bytes(zip_content)
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        metadata = download_file(ZIP_TEST_URL, output_path)
+
+        mock_session.assert_not_called()
+
+    assert metadata["downloaded"] is False
+    assert metadata["filename"] == output_path.name
+    assert metadata["file_size_bytes"] == len(zip_content)
+    assert metadata["sha256"] == hashlib.sha256(zip_content).hexdigest()
+
+
+def test_download_new_zip(
+    tmp_path: Path,
+    zip_content: bytes,
+) -> None:
+    """Download and validate a new ZIP archive."""
+
+    output_path = tmp_path / "cpi_history.zip"
+
+    mock_response = MagicMock()
+    mock_response.iter_content.return_value = [zip_content]
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        session = mock_session.return_value.__enter__.return_value
+
+        session.get.return_value.__enter__.return_value = mock_response
+
+        metadata = download_file(ZIP_TEST_URL, output_path)
+
+    assert output_path.read_bytes() == zip_content
+    assert metadata["downloaded"] is True
+    assert metadata["source_url"] == ZIP_TEST_URL
+    assert metadata["file_size_bytes"] == len(zip_content)
+
+    assert not output_path.with_name(output_path.name + ".part").exists()
+
+
+def test_invalid_existing_zip(tmp_path: Path) -> None:
+    """Reject an invalid locally stored ZIP archive."""
+
+    output_path = tmp_path / "cpi_history.zip"
+    output_path.write_bytes(b"Invalid ZIP archive")
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        with pytest.raises(
+            ValueError,
+            match="Invalid ZIP archive",
+        ):
+            download_file(ZIP_TEST_URL, output_path)
+
+        mock_session.assert_not_called()
+
+
+def test_download_invalid_zip(tmp_path: Path) -> None:
+    """Reject an invalid ZIP response."""
+
+    output_path = tmp_path / "cpi_history.zip"
+
+    mock_response = MagicMock()
+    mock_response.iter_content.return_value = [b"Invalid archive content"]
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        session = mock_session.return_value.__enter__.return_value
+
+        session.get.return_value.__enter__.return_value = mock_response
+
+        with pytest.raises(
+            ValueError,
+            match="Invalid ZIP archive",
+        ):
+            download_file(ZIP_TEST_URL, output_path)
+
+    assert not output_path.exists()
+
+    assert not output_path.with_name(output_path.name + ".part").exists()
+
+
+def test_download_zip_html_response(tmp_path: Path) -> None:
+    """Reject an HTML security response returned as HTTP 200."""
+
+    output_path = tmp_path / "cpi_history.zip"
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.iter_content.return_value = [
+        b'<html><head><script src="/_Incapsula_Resource"></script></head></html>'
+    ]
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        session = mock_session.return_value.__enter__.return_value
+
+        session.get.return_value.__enter__.return_value = mock_response
+
+        with pytest.raises(
+            ValueError,
+            match="Invalid ZIP archive",
+        ):
+            download_file(ZIP_TEST_URL, output_path)
+
+    assert not output_path.exists()
+
+    assert not output_path.with_name(output_path.name + ".part").exists()
+
+
+def test_invalid_zip_preserves_existing_file(
+    tmp_path: Path,
+    zip_content: bytes,
+) -> None:
+    """Preserve a valid archive when replacement fails."""
+
+    output_path = tmp_path / "cpi_history.zip"
+    output_path.write_bytes(zip_content)
+
+    mock_response = MagicMock()
+    mock_response.iter_content.return_value = [b"<html>Request unsuccessful.</html>"]
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        session = mock_session.return_value.__enter__.return_value
+
+        session.get.return_value.__enter__.return_value = mock_response
+
+        with pytest.raises(
+            ValueError,
+            match="Invalid ZIP archive",
+        ):
+            download_file(
+                ZIP_TEST_URL,
+                output_path,
+                force=True,
+            )
+
+    assert output_path.read_bytes() == zip_content
+
+    assert not output_path.with_name(output_path.name + ".part").exists()
+
+
+def test_force_download_valid_zip(
+    tmp_path: Path,
+    zip_content: bytes,
+) -> None:
+    """Replace an existing archive with a valid new archive."""
+
+    output_path = tmp_path / "cpi_history.zip"
+
+    with ZipFile(output_path, "w") as archive:
+        archive.writestr("old_data.csv", "old content")
+
+    mock_response = MagicMock()
+    mock_response.iter_content.return_value = [zip_content]
+
+    with patch("za_fuel_pipeline.extract.downloader.create_session") as mock_session:
+        session = mock_session.return_value.__enter__.return_value
+
+        session.get.return_value.__enter__.return_value = mock_response
+
+        metadata = download_file(
+            ZIP_TEST_URL,
+            output_path,
+            force=True,
+        )
+
+    assert metadata["downloaded"] is True
+    assert output_path.read_bytes() == zip_content
+
+    assert not output_path.with_name(output_path.name + ".part").exists()

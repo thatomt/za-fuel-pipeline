@@ -12,6 +12,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from za_fuel_pipeline.extract.archive import validate_zip
+
 logger = logging.getLogger(__name__)
 
 
@@ -60,6 +62,21 @@ def validate_pdf(file_path: Path) -> None:
         raise ValueError(f"Invalid PDF signature: {file_path.name}")
 
 
+def validate_downloaded_file(
+    file_path: Path,
+    expected_suffix: str,
+) -> None:
+    """Validate a source file according to its expected format."""
+
+    suffix = expected_suffix.lower()
+
+    if suffix == ".pdf":
+        validate_pdf(file_path)
+
+    elif suffix == ".zip":
+        validate_zip(file_path)
+
+
 def download_file(
     url: str,
     output_path: Path,
@@ -74,8 +91,10 @@ def download_file(
     if output_path.exists() and not force:
         logger.info("File already exists: %s", output_path)
 
-        if output_path.suffix.lower() == ".pdf":
-            validate_pdf(output_path)
+        validate_downloaded_file(
+            output_path,
+            output_path.suffix,
+        )
 
     else:
         temporary_path = output_path.with_name(output_path.name + ".part")
@@ -99,8 +118,10 @@ def download_file(
             if temporary_path.stat().st_size == 0:
                 raise ValueError("Downloaded file is empty.")
 
-            if output_path.suffix.lower() == ".pdf":
-                validate_pdf(temporary_path)
+            validate_downloaded_file(
+                temporary_path,
+                output_path.suffix,
+            )
 
             temporary_path.replace(output_path)
             downloaded = True
