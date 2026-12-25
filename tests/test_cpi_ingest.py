@@ -1,6 +1,7 @@
 import json
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 from zipfile import ZipFile
 
@@ -88,12 +89,16 @@ def local_archive(
     return path
 
 
-def read_metadata(archive_path: Path) -> dict:
+def read_metadata(archive_path: Path) -> dict[str, Any]:
     """Read metadata associated with an archive."""
 
     metadata_path = archive_path.with_name(archive_path.name + ".metadata.json")
 
-    return json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+    assert isinstance(metadata, dict)
+
+    return metadata
 
 
 def configure_response(
@@ -103,6 +108,8 @@ def configure_response(
     """Configure a simulated HTTP download."""
 
     session = mock_session.return_value.__enter__.return_value
+
+    assert isinstance(session, MagicMock)
 
     response = MagicMock()
     response.iter_content.return_value = [content]
