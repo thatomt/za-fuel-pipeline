@@ -36,6 +36,7 @@ requests==2.34.2
 ruff==0.17.8
 soupsieve==4.1.6
 SQLAlchemy==2.1.10
+types-openpyxl==3.1.5.20261223
 types-requests==2.33.0.20261030
 typing_extensions==4.16.0
 tzdata==2026.6
