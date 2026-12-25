@@ -186,3 +186,147 @@ def test_duplicate_filenames(
 
     with pytest.raises(ValueError, match="Duplicate filename"):
         load_sources(config_path)
+
+
+@pytest.fixture
+def inflation_dataset() -> dict[str, Any]:
+    """Provide a valid inflation dataset configuration."""
+
+    return {
+        "id": "cpi_history_202611",
+        "year": 2026,
+        "url": "https://example.com/cpi_history.zip",
+        "filename": "cpi_history_202611.zip",
+        "format": "zip",
+    }
+
+
+@pytest.fixture
+def multi_source_config(
+    tmp_path: Path,
+    valid_dataset: dict[str, Any],
+    inflation_dataset: dict[str, Any],
+) -> Path:
+    """Create a registry containing fuel and inflation sources."""
+
+    config = {
+        "fuel_prices": {
+            "provider": "DMPR",
+            "datasets": [valid_dataset],
+        },
+        "inflation": {
+            "provider": "Statistics South Africa",
+            "datasets": [inflation_dataset],
+        },
+    }
+
+    config_path = tmp_path / "sources.json"
+
+    config_path.write_text(
+        json.dumps(config),
+        encoding="utf-8",
+    )
+
+    return config_path
+
+
+def test_load_inflation_sources(
+    multi_source_config: Path,
+    inflation_dataset: dict[str, Any],
+) -> None:
+    """Load a registered inflation dataset."""
+
+    sources = load_sources(
+        multi_source_config,
+        "inflation",
+    )
+
+    assert len(sources) == 1
+    assert isinstance(sources[0], DatasetSource)
+    assert sources[0].id == inflation_dataset["id"]
+    assert sources[0].year == 2026
+    assert sources[0].url == inflation_dataset["url"]
+    assert sources[0].filename == inflation_dataset["filename"]
+    assert sources[0].format == "zip"
+
+
+def test_default_group_preserves_fuel_sources(
+    multi_source_config: Path,
+) -> None:
+    """Preserve fuel prices as the default source group."""
+
+    sources = load_sources(multi_source_config)
+
+    assert len(sources) == 1
+    assert sources[0].id == "fuel_price_history_2022"
+    assert sources[0].format == "pdf"
+
+
+def test_source_groups_are_independent(
+    multi_source_config: Path,
+) -> None:
+    """Load fuel and inflation datasets independently."""
+
+    fuel_sources = load_sources(
+        multi_source_config,
+        "fuel_prices",
+    )
+
+    inflation_sources = load_sources(
+        multi_source_config,
+        "inflation",
+    )
+
+    assert len(fuel_sources) == 1
+    assert len(inflation_sources) == 1
+    assert fuel_sources[0].id != inflation_sources[0].id
+    assert fuel_sources[0].format == "pdf"
+    assert inflation_sources[0].format == "zip"
+
+
+def test_inflation_filename_format_mismatch(
+    multi_source_config: Path,
+) -> None:
+    """Reject a ZIP dataset with an incorrect filename."""
+
+    config = json.loads(multi_source_config.read_text(encoding="utf-8"))
+
+    config["inflation"]["datasets"][0]["filename"] = "cpi_history.pdf"
+
+    multi_source_config.write_text(
+        json.dumps(config),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Filename and format mismatch",
+    ):
+        load_sources(
+            multi_source_config,
+            "inflation",
+        )
+
+
+def test_empty_inflation_group(
+    multi_source_config: Path,
+) -> None:
+    """Reject an inflation group without registered datasets."""
+
+    config = json.loads(multi_source_config.read_text(encoding="utf-8"))
+
+    config["inflation"]["datasets"] = []
+
+    multi_source_config.write_text(
+        json.dumps(config),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="No datasets registered for inflation",
+    ):
+        load_sources(
+            multi_source_config,
+            "inflation",
+        )

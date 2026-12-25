@@ -89,6 +89,23 @@
                 "filename": "fuel_price_history_2025.pdf",
                 "format": "pdf"
             }
+
+        ]
+    },
+    "inflation": {
+        "provider": "Statistics South Africa",
+        "abbreviation": "Stats SA",
+        "country": "South Africa",
+        "frequency": "monthly",
+        "datasets": [
+            {
+                "id": "cpi_history_202611",
+                "year": 2026,
+                "url": "https://www.statssa.gov.za/timeseriesdata/Excel/P0141%20-%20CPI(COICOP)%20from%20Jan%202008%20(202611).zip",
+                "filename": "cpi_history_202611.zip",
+                "format": "zip"
+            }
         ]
     }
 }
+
