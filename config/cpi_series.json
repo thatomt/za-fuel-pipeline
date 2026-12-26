@@ -1,0 +1,133 @@
+
+{
+    "schema_version": "1.0",
+    "dataset": "inflation",
+    "provider": "Statistics South Africa",
+    "publication_code": "P0141",
+    "country": "South Africa",
+    "geography": "All urban areas",
+    "measurement_type": "Index",
+    "index_base_period": "Dec 2024 = 100",
+    "frequency": "monthly",
+    "series": [
+        {
+            "series_id": "headline_cpi",
+            "source_series_id": "CPS00000",
+            "source_category": "CPI Headline",
+            "name": "Headline CPI",
+            "group": "headline"
+        },
+        {
+            "series_id": "food_and_non_alcoholic_beverages",
+            "source_series_id": "CPS01000",
+            "source_category": "Food and non alcoholic beverages",
+            "name": "Food and non-alcoholic beverages",
+            "group": "food_and_beverages"
+        },
+        {
+            "series_id": "food",
+            "source_series_id": "CPS01100",
+            "source_category": "Food",
+            "name": "Food",
+            "group": "food"
+        },
+        {
+            "series_id": "cereal_products",
+            "source_series_id": "CPS01110",
+            "source_category": "Cereal products",
+            "name": "Cereal products",
+            "group": "food"
+        },
+        {
+            "series_id": "meat",
+            "source_series_id": "CPS01120",
+            "source_category": "Meat",
+            "name": "Meat",
+            "group": "food"
+        },
+        {
+            "series_id": "fish_and_seafood",
+            "source_series_id": "CPS01130",
+            "source_category": "Fish and other seafood",
+            "name": "Fish and other seafood",
+            "group": "food"
+        },
+        {
+            "series_id": "milk_dairy_and_eggs",
+            "source_series_id": "CPS01140",
+            "source_category": "Milk, other dairy products and eggs",
+            "name": "Milk, other dairy products and eggs",
+            "group": "food"
+        },
+        {
+            "series_id": "oils_and_fats",
+            "source_series_id": "CPS01150",
+            "source_category": "Oils and fats",
+            "name": "Oils and fats",
+            "group": "food"
+        },
+        {
+            "series_id": "fruits_and_nuts",
+            "source_series_id": "CPS01160",
+            "source_category": "Fruits and nuts",
+            "name": "Fruits and nuts",
+            "group": "food"
+        },
+        {
+            "series_id": "vegetables",
+            "source_series_id": "CPS01170",
+            "source_category": "Vegetables",
+            "name": "Vegetables",
+            "group": "food"
+        },
+        {
+            "series_id": "sugar_confectionery_and_desserts",
+            "source_series_id": "CPS01180",
+            "source_category": "Sugar, confectionery and desserts",
+            "name": "Sugar, confectionery and desserts",
+            "group": "food"
+        },
+        {
+            "series_id": "other_food",
+            "source_series_id": "CPS01190",
+            "source_category": "Other food",
+            "name": "Other food",
+            "group": "food"
+        },
+        {
+            "series_id": "non_alcoholic_beverages",
+            "source_series_id": "CPS01200",
+            "source_category": "Non-alcoholic beverages",
+            "name": "Non-alcoholic beverages",
+            "group": "beverages"
+        },
+        {
+            "series_id": "hot_beverages",
+            "source_series_id": "CPS01210",
+            "source_category": "Hot beverages",
+            "name": "Hot beverages",
+            "group": "beverages"
+        },
+        {
+            "series_id": "cold_beverages",
+            "source_series_id": "CPS01220",
+            "source_category": "Cold beverages",
+            "name": "Cold beverages",
+            "group": "beverages"
+        },
+        {
+            "series_id": "transport",
+            "source_series_id": "CPS07000",
+            "source_category": "Transport",
+            "name": "Transport",
+            "group": "transport"
+        },
+        {
+            "series_id": "fuel",
+            "source_series_id": "CPS07221",
+            "source_category": "Fuel",
+            "name": "Fuel",
+            "group": "transport"
+        }
+    ]
+}
