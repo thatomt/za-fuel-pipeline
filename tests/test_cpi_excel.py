@@ -562,6 +562,8 @@ def test_failed_replacement_cleans_temporary_file(
     output = tmp_path / "extracted.json"
     output.write_text("original", encoding="utf-8")
 
+    existing_files = set(tmp_path.iterdir())
+
     with patch.object(
         Path,
         "replace",
@@ -578,7 +580,7 @@ def test_failed_replacement_cleans_temporary_file(
 
     assert output.read_text(encoding="utf-8") == "original"
 
-    assert list(tmp_path.iterdir()) == [output]
+    assert set(tmp_path.iterdir()) == existing_files
 
 
 # Command-line interface
