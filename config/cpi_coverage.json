@@ -1,0 +1,7 @@
+{
+    "schema_version": "1.0",
+    "dataset": "inflation",
+    "first_period": "2008-01-01",
+    "last_period": "2026-11-01",
+    "allow_missing_indices": false
+}
