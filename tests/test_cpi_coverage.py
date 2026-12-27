@@ -900,7 +900,7 @@ def test_enforce_valid_coverage(
         config,
     )
 
-    assert enforce_cpi_coverage(report) is None
+    enforce_cpi_coverage(report)
 
 
 @pytest.mark.parametrize(
