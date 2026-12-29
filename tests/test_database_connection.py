@@ -71,9 +71,7 @@ def health_result() -> dict[str, str]:
     }
 
 
-# ---------------------------------------------------------
 # Connection option defaults
-# ---------------------------------------------------------
 
 
 def test_default_pool_size() -> None:
@@ -126,12 +124,10 @@ def test_connection_options_are_immutable(
     connection_options: ConnectionOptions,
 ) -> None:
     with pytest.raises(FrozenInstanceError):
-        connection_options.pool_size = 10  # noqa: B010
+        setattr(connection_options, "pool_size", 10)  # noqa: B010
 
 
-# ---------------------------------------------------------
 # Connection option validation
-# ---------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -221,9 +217,7 @@ def test_invalid_max_overflow(
         )
 
 
-# ---------------------------------------------------------
 # Database health result
-# ---------------------------------------------------------
 
 
 def test_database_health_construction() -> None:
@@ -252,12 +246,10 @@ def test_database_health_is_immutable() -> None:
     )
 
     with pytest.raises(FrozenInstanceError):
-        health.database = "another_database"  # noqa: B010
+        setattr(health, "database", "another_database")  # noqa: B010
 
 
-# ---------------------------------------------------------
 # Engine creation
-# ---------------------------------------------------------
 
 
 def test_create_engine_with_explicit_configuration(
@@ -473,9 +465,7 @@ def test_engine_hides_sql_parameters(
         engine.dispose()
 
 
-# ---------------------------------------------------------
 # Connection lifecycle management
-# ---------------------------------------------------------
 
 
 def test_database_connection_yields_connection(
@@ -551,9 +541,7 @@ def test_database_connection_does_not_dispose_engine(
     mock_engine.dispose.assert_not_called()
 
 
-# ---------------------------------------------------------
 # Transaction management
-# ---------------------------------------------------------
 
 
 def test_database_transaction_yields_connection(
@@ -629,9 +617,7 @@ def test_database_transaction_does_not_dispose_engine(
     mock_engine.dispose.assert_not_called()
 
 
-# ---------------------------------------------------------
 # Database health checks
-# ---------------------------------------------------------
 
 
 def test_database_health_check(
