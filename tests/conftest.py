@@ -49,3 +49,30 @@ def valid_records() -> list[FuelPriceRecord]:
             )
 
     return records
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register optional integration test execution."""
+
+    parser.addoption(
+        "--run-integration",
+        action="store_true",
+        default=False,
+        help="Run tests requiring external infrastructure.",
+    )
+
+
+def pytest_collection_modifyitems(
+    config: pytest.Config,
+    items: list[pytest.Item],
+) -> None:
+    """Skip integration tests unless explicitly enabled."""
+
+    if config.getoption("--run-integration"):
+        return
+
+    skip_integration = pytest.mark.skip(reason="Requires --run-integration option.")
+
+    for item in items:
+        if "integration" in item.keywords:
+            item.add_marker(skip_integration)

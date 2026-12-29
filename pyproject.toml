@@ -40,7 +40,11 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-v"
+addopts = "-v --strict-markers"
+markers = [
+    "integration: tests requiring external infrastructure",
+    "postgres: tests requiring a live PostgreSQL database",
+]
 
 [tool.ruff]
 target-version = "py314"
