@@ -103,7 +103,7 @@ def test_configuration_is_immutable(
     valid_config: DatabaseConfig,
 ) -> None:
     with pytest.raises(FrozenInstanceError):
-        valid_config.port = 5432
+        setattr(valid_config, "port", 5432)  # noqa: B010
 
 
 @pytest.mark.parametrize(
@@ -142,14 +142,15 @@ def test_surrounding_whitespace(
     field_name: str,
     invalid_value: str,
 ) -> None:
+    overrides: dict[str, Any] = {
+        field_name: invalid_value,
+    }
+
     with pytest.raises(
         ValueError,
         match="contains surrounding whitespace",
     ):
-        replace(
-            valid_config,
-            **{field_name: invalid_value},
-        )
+        replace(valid_config, **overrides)
 
 
 @pytest.mark.parametrize(
