@@ -366,5 +366,5 @@ def test_repeated_sql_failures_do_not_leak_connections(
 
     health = check_database_health(postgres_engine)
 
-    assert health.database == "za_fuel_pipeline"
+    assert health.database == TEST_DATABASE_NAME
     assert pool.checkedout() == 0
