@@ -1,5 +1,3 @@
-"""Integration tests for PostgreSQL connection resilience."""
-
 from dataclasses import replace
 
 import pytest
@@ -21,6 +19,7 @@ from za_fuel_pipeline.database.connection import (
     database_connection,
     database_transaction,
 )
+from za_fuel_pipeline.database.test_config import TEST_DATABASE_NAME
 
 pytestmark = [
     pytest.mark.integration,
@@ -160,7 +159,7 @@ def test_repeated_connection_invalidation(
 
     health = check_database_health(postgres_engine)
 
-    assert health.database == "za_fuel_pipeline"
+    assert health.database == TEST_DATABASE_NAME
 
 
 # Stale connection recovery
