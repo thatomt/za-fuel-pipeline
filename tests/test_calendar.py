@@ -216,7 +216,7 @@ def test_record_is_immutable(
     february_record: DateDimensionRecord,
 ) -> None:
     with pytest.raises(FrozenInstanceError):
-        february_record.year = 2025
+        february_record.year = 2025  # type: ignore[misc]
 
 
 def test_record_dictionary_is_independent(
