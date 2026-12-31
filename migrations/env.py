@@ -3,13 +3,14 @@ from logging.config import fileConfig
 from pathlib import Path
 
 from alembic import context
-from sqlalchemy import MetaData, create_engine, pool, text
+from sqlalchemy import create_engine, pool, text
 
 from za_fuel_pipeline.database.migration_config import (
     load_migration_database_config,
     resolve_migration_target,
     verify_migration_database_identity,
 )
+from za_fuel_pipeline.database.schema import metadata
 
 config = context.config
 
@@ -24,8 +25,8 @@ logger = logging.getLogger("alembic.env")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = PROJECT_ROOT / ".env"
 
-# Replaced with shared database metadata during schema modelling.
-target_metadata = MetaData()
+# Shared metadata containing the dimensional database schema.
+target_metadata = metadata
 
 
 def run_migrations_offline() -> None:
