@@ -1,3 +1,6 @@
+from za_fuel_pipeline.database.schema.dim_cpi_series import (
+    dim_cpi_series,
+)
 from za_fuel_pipeline.database.schema.dim_date import dim_date
 from za_fuel_pipeline.database.schema.dim_fuel_series import (
     dim_fuel_series,
@@ -10,6 +13,7 @@ from za_fuel_pipeline.database.schema.metadata import (
 
 __all__ = [
     "NAMING_CONVENTION",
+    "dim_cpi_series",
     "dim_date",
     "dim_fuel_series",
     "dim_source",
