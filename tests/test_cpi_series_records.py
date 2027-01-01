@@ -3,6 +3,7 @@ from dataclasses import FrozenInstanceError, replace
 from typing import Any
 
 import pytest
+from sqlalchemy import String
 
 from za_fuel_pipeline.database.cpi_series_records import (
     CLASSIFICATION_FIELDS,
@@ -248,6 +249,7 @@ def test_field_lengths_match_schema() -> None:
     for field_name, expected_length in FIELD_LENGTHS.items():
         column_type = dim_cpi_series.c[field_name].type
 
+        assert isinstance(column_type, String)
         assert column_type.length == expected_length
 
 
